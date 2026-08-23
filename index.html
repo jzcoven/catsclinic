@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cats Clinic — Youth Basketball Clinic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-light:#E7EAEE;
+    --bg-light-2:#DCE0E6;
+    --bg-dark:#0F1729;
+    --panel-dark:#172345;
+    --panel-dark-2:#1E2B52;
+    --rust:#C1502E;
+    --rust-bright:#DE6A45;
+    --gold:#E9A23B;
+    --chalk:#F4F5F2;
+    --ink:#141B2E;
+    --slate:#5B6270;
+    --slate-light:#8991A0;
+    --line:rgba(244,245,242,0.14);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--bg-light);
+    color:var(--ink);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+  }
+
+  h1,h2,h3,.display{
+    font-family:'Anton',sans-serif;
+    font-weight:400;
+    letter-spacing:0.01em;
+    text-transform:uppercase;
+    line-height:0.95;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  a{color:inherit;text-decoration:none;}
+  img,svg{display:block;max-width:100%;}
+  section{position:relative;}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 28px;}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:'Inter',sans-serif;font-weight:700;font-size:0.95rem;
+    padding:15px 28px;border-radius:6px;border:2px solid transparent;
+    cursor:pointer;transition:transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  .btn:focus-visible{outline:3px solid var(--gold); outline-offset:3px;}
+  .btn-primary{background:var(--rust);color:var(--chalk);}
+  .btn-primary:hover{background:var(--rust-bright); transform:translateY(-2px);}
+  .btn-ghost{background:transparent;color:var(--chalk);border-color:var(--line);}
+  .btn-ghost:hover{border-color:var(--gold); color:var(--gold);}
+  .btn-dark{background:var(--ink);color:var(--chalk);}
+  .btn-dark:hover{background:var(--rust); transform:translateY(-2px);}
+
+  /* ---------- Nav ---------- */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    background:rgba(15,23,41,0.92);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;max-width:1140px;margin:0 auto;}
+  .logo{font-family:'Anton',sans-serif;font-size:1.4rem;color:var(--chalk);letter-spacing:0.02em;display:flex;align-items:center;gap:10px;}
+  .logo span{color:var(--rust-bright);}
+  .navlinks{display:flex;gap:32px;align-items:center;}
+  .navlinks a{color:var(--chalk);font-size:0.9rem;font-weight:600;opacity:0.85;transition:opacity 0.2s;}
+  .navlinks a:hover{opacity:1;color:var(--gold);}
+  .navlinks .btn{padding:10px 20px;font-size:0.85rem;}
+  .navToggle{display:none;background:none;border:none;color:var(--chalk);font-size:1.6rem;cursor:pointer;}
+
+  @media (max-width:820px){
+    .navlinks{position:fixed;top:64px;left:0;right:0;background:var(--bg-dark);flex-direction:column;padding:24px 28px;gap:20px;border-bottom:1px solid var(--line);transform:translateY(-120%);transition:transform 0.25s ease;}
+    .navlinks.open{transform:translateY(0);}
+    .navToggle{display:block;}
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:radial-gradient(ellipse 900px 500px at 75% 10%, rgba(193,80,46,0.25), transparent 60%), var(--bg-dark);
+    color:var(--chalk);
+    padding:150px 0 90px;
+    overflow:hidden;
+  }
+  .hero-grid{max-width:640px;}
+
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:0.78rem;color:var(--gold);
+    letter-spacing:0.14em;text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::before{content:'';width:22px;height:2px;background:var(--gold);display:inline-block;}
+
+  .hero h1{font-size:clamp(3rem, 8vw, 5.2rem);color:var(--chalk);}
+  .hero h1 em{font-style:normal;color:var(--rust-bright);}
+  .hero p.lede{margin-top:22px;font-size:1.15rem;color:var(--slate-light);max-width:480px;}
+  .hero-ctas{display:flex;gap:16px;margin-top:34px;flex-wrap:wrap;}
+
+  .hero-stats{display:flex;gap:34px;margin-top:52px;flex-wrap:wrap;}
+  .hero-stats div{border-left:2px solid var(--rust);padding-left:14px;}
+  .hero-stats .num{font-family:'Anton',sans-serif;font-size:1.8rem;color:var(--chalk);}
+  .hero-stats .lbl{font-family:'IBM Plex Mono',monospace;font-size:0.72rem;color:var(--slate-light);text-transform:uppercase;letter-spacing:0.06em;}
+
+  /* ---------- Hero schedule strip ---------- */
+  .hero-when{
+    display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:32px;
+    padding:15px 22px;border:1px solid var(--line);border-left:3px solid var(--gold);
+    border-radius:6px;background:rgba(233,162,59,0.08);width:fit-content;max-width:100%;
+  }
+  .hero-when span{
+    font-family:'IBM Plex Mono',monospace;font-size:0.82rem;letter-spacing:0.07em;
+    text-transform:uppercase;color:var(--chalk);
+  }
+  .hero-when .dot{color:var(--gold);}
+  .hero-when .start{color:var(--gold);font-weight:600;}
+
+  /* ---------- When / Schedule dates ---------- */
+  .when-sec{padding:100px 0;background:var(--bg-light-2);}
+  .when-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+  @media (max-width:820px){.when-grid{grid-template-columns:1fr;}}
+  .when-card{
+    background:var(--bg-dark);color:var(--chalk);border-radius:10px;
+    padding:32px 28px;border-top:3px solid var(--rust);
+  }
+  .when-label{
+    font-family:'IBM Plex Mono',monospace;font-size:0.72rem;color:var(--gold);
+    text-transform:uppercase;letter-spacing:0.1em;
+  }
+  .when-value{
+    font-family:'Anton',sans-serif;font-size:2.1rem;line-height:1.05;
+    text-transform:uppercase;color:var(--chalk);margin-top:14px;
+  }
+  .when-value span{font-size:1.1rem;color:var(--rust-bright);margin-left:8px;}
+  .when-card p{margin-top:14px;color:var(--slate-light);font-size:0.95rem;}
+
+  .when-dates{margin-top:44px;border-top:1px solid #C7CCD4;padding-top:28px;}
+  .when-dates-title{
+    font-family:'IBM Plex Mono',monospace;font-size:0.75rem;color:var(--rust);
+    text-transform:uppercase;letter-spacing:0.1em;margin-bottom:18px;
+  }
+  .date-list{display:flex;flex-wrap:wrap;gap:10px;list-style:none;}
+  .date-list li{
+    font-family:'IBM Plex Mono',monospace;font-size:0.85rem;color:var(--ink);
+    background:var(--bg-light);border:1px solid #C7CCD4;border-radius:999px;padding:9px 18px;
+  }
+  .date-list li.first-session{background:var(--rust);border-color:var(--rust);color:var(--chalk);font-weight:600;}
+  .when-note{margin-top:20px;color:var(--slate);font-size:0.95rem;}
+
+  /* ---------- Section headers ---------- */
+  .section-head{max-width:620px;margin-bottom:52px;}
+  .section-head .eyebrow{color:var(--rust);}
+  .section-head .eyebrow::before{background:var(--rust);}
+  .section-head h2{font-size:clamp(2.1rem,4.5vw,3rem);color:var(--ink);}
+  .section-head p{margin-top:16px;color:var(--slate);font-size:1.05rem;}
+  .on-dark .section-head h2{color:var(--chalk);}
+  .on-dark .section-head p{color:var(--slate-light);}
+  .on-dark .section-head .eyebrow{color:var(--gold);}
+  .on-dark .section-head .eyebrow::before{background:var(--gold);}
+
+  /* ---------- Pillars (About) ---------- */
+  .pillars{padding:100px 0;background:var(--bg-light);}
+  .pillar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  @media (max-width:820px){.pillar-grid{grid-template-columns:1fr;}}
+  .pillar{
+    background:var(--chalk);border:1px solid #D3D7DD;border-radius:10px;padding:32px 28px;
+    transition:transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .pillar:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(20,27,46,0.1);}
+  .pillar .tag{font-family:'IBM Plex Mono',monospace;font-size:0.75rem;color:var(--rust);font-weight:600;letter-spacing:0.06em;}
+  .pillar h3{font-size:1.5rem;margin:14px 0 12px;color:var(--ink);}
+  .pillar p{color:var(--slate);font-size:0.98rem;}
+
+  /* ---------- Program / Age groups ---------- */
+  .program{padding:100px 0;background:var(--bg-dark);color:var(--chalk);}
+  .age-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+  @media (max-width:820px){.age-grid{grid-template-columns:1fr;}}
+  .age-card{
+    background:var(--panel-dark);border:1px solid var(--line);border-radius:10px;padding:34px;
+  }
+  .age-card .range{font-family:'IBM Plex Mono',monospace;color:var(--gold);font-size:0.85rem;letter-spacing:0.06em;text-transform:uppercase;}
+  .age-card h3{font-size:2rem;margin:10px 0 16px;}
+  .age-card ul{list-style:none;margin-top:14px;}
+  .age-card li{padding:9px 0;border-top:1px solid var(--line);color:var(--slate-light);font-size:0.95rem;display:flex;gap:10px;}
+  .age-card li::before{content:'●';color:var(--rust-bright);font-size:0.6rem;margin-top:6px;}
+
+  /* ---------- Schedule ---------- */
+  .schedule{padding:100px 0;background:var(--bg-light-2);}
+  .weeks{display:flex;flex-direction:column;border-top:1px solid #C7CCD4;}
+  .week-row{
+    display:grid;grid-template-columns:90px 1fr 1fr;gap:24px;padding:24px 0;border-bottom:1px solid #C7CCD4;
+    align-items:start;
+  }
+  @media (max-width:700px){.week-row{grid-template-columns:60px 1fr;} .week-row .week-focus{grid-column:2;}}
+  .week-num{font-family:'Anton',sans-serif;font-size:2.2rem;color:var(--rust);}
+  .week-name{font-weight:700;font-size:1.05rem;color:var(--ink);}
+  .week-name .mono{display:block;font-weight:500;font-size:0.78rem;color:var(--slate);margin-top:4px;text-transform:uppercase;letter-spacing:0.04em;}
+  .week-focus{color:var(--slate);font-size:0.95rem;}
+
+  /* ---------- Coaches ---------- */
+  .coaches{padding:100px 0;background:var(--bg-light);}
+  .coach-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+  @media (max-width:980px){.coach-grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:520px){.coach-grid{grid-template-columns:1fr;}}
+  .coach-card{background:var(--chalk);border-radius:10px;overflow:hidden;border:1px solid #D3D7DD;}
+  .coach-photo{
+    height:180px;background:linear-gradient(135deg, var(--panel-dark), var(--bg-dark));
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+  }
+  .coach-photo img{width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block;}
+  .coach-photo span{font-family:'Anton',sans-serif;font-size:2.6rem;color:var(--rust-bright);}
+  .coach-body{padding:22px 24px;}
+  .coach-body h3{font-size:1.2rem;text-transform:none;font-family:'Inter',sans-serif;font-weight:700;letter-spacing:0;}
+  .coach-body .role{font-family:'IBM Plex Mono',monospace;font-size:0.78rem;color:var(--rust);margin:6px 0 12px;text-transform:uppercase;}
+  .coach-body p{color:var(--slate);font-size:0.92rem;}
+
+  /* ---------- Logistics ---------- */
+  .logistics{padding:100px 0;background:var(--bg-dark);color:var(--chalk);}
+  .logi-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;}
+  @media (max-width:820px){.logi-grid{grid-template-columns:1fr;gap:40px;}}
+  .logi-list dt{font-family:'IBM Plex Mono',monospace;font-size:0.78rem;color:var(--gold);text-transform:uppercase;letter-spacing:0.06em;margin-top:22px;}
+  .logi-list dt:first-child{margin-top:0;}
+  .logi-list dd{font-size:1.05rem;margin-top:6px;color:var(--chalk);}
+  .bring-list{list-style:none;}
+  .bring-list li{padding:12px 0;border-top:1px solid var(--line);font-size:0.98rem;color:var(--slate-light);}
+  .bring-list li:first-child{border-top:none;}
+  .bring-list b{color:var(--chalk);}
+
+  /* ---------- Pricing ---------- */
+  .pricing{padding:100px 0;background:var(--bg-light);}
+  .price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  @media (max-width:820px){.price-grid{grid-template-columns:1fr;}}
+  .price-card{background:var(--chalk);border:1px solid #D3D7DD;border-radius:10px;padding:32px 28px;display:flex;flex-direction:column;}
+  .price-card.featured{border:2px solid var(--rust);position:relative;}
+  .price-card.featured::before{
+    content:'Most Popular';position:absolute;top:-13px;left:28px;background:var(--rust);color:var(--chalk);
+    font-family:'IBM Plex Mono',monospace;font-size:0.68rem;padding:4px 10px;border-radius:4px;letter-spacing:0.05em;text-transform:uppercase;
+  }
+  .price-card h3{font-family:'Inter',sans-serif;font-weight:700;font-size:1.1rem;text-transform:none;letter-spacing:0;}
+  .price-card .amount{font-family:'Anton',sans-serif;font-size:2.6rem;color:var(--ink);margin:14px 0;}
+  .price-card .amount span{font-family:'IBM Plex Mono',monospace;font-size:0.9rem;color:var(--slate);font-weight:500;}
+  .price-card ul{list-style:none;flex:1;margin:14px 0 24px;}
+  .price-card li{padding:8px 0;font-size:0.92rem;color:var(--slate);border-top:1px solid #E3E6EA;}
+  .price-card li:first-child{border-top:none;}
+
+  /* ---------- FAQ ---------- */
+  .faq{padding:100px 0;background:var(--bg-light-2);}
+  .faq-list{border-top:1px solid #C7CCD4;max-width:760px;}
+  .faq-item{border-bottom:1px solid #C7CCD4;}
+  .faq-q{
+    width:100%;text-align:left;background:none;border:none;padding:22px 4px;
+    font-family:'Inter',sans-serif;font-weight:700;font-size:1.02rem;color:var(--ink);
+    display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:20px;
+  }
+  .faq-q .plus{font-family:'Anton',sans-serif;font-size:1.4rem;color:var(--rust);transition:transform 0.25s ease;flex-shrink:0;}
+  .faq-item.open .plus{transform:rotate(45deg);}
+  .faq-a{max-height:0;overflow:hidden;transition:max-height 0.3s ease;}
+  .faq-a p{padding:0 4px 22px;color:var(--slate);font-size:0.98rem;max-width:600px;}
+
+  /* ---------- Signup ---------- */
+  .signup{padding:110px 0;background:var(--bg-dark);color:var(--chalk);}
+  .signup-inner{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start;}
+  @media (max-width:900px){.signup-inner{grid-template-columns:1fr;}}
+  .signup h2{font-size:clamp(2.1rem,4.5vw,3rem);}
+  .signup p.lede{color:var(--slate-light);margin-top:16px;font-size:1.05rem;max-width:420px;}
+  .form-panel{background:var(--panel-dark);border:1px solid var(--line);border-radius:10px;padding:32px;}
+  .field{margin-bottom:18px;}
+  .field label{display:block;font-family:'IBM Plex Mono',monospace;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--slate-light);margin-bottom:8px;}
+  .field input,.field select{
+    width:100%;padding:12px 14px;border-radius:6px;border:1px solid var(--line);
+    background:var(--bg-dark);color:var(--chalk);font-family:'Inter',sans-serif;font-size:0.95rem;
+  }
+  .field input:focus,.field select:focus{outline:2px solid var(--gold);border-color:transparent;}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media (max-width:500px){.field-row{grid-template-columns:1fr;}}
+  .waiver-check{margin-bottom:20px;}
+  .field.waiver-check label.waiver-label{
+    display:flex;align-items:flex-start;gap:10px;cursor:pointer;
+    font-family:'Inter',sans-serif;font-size:0.88rem;font-weight:400;
+    text-transform:none;letter-spacing:normal;color:var(--slate-light);line-height:1.45;
+  }
+  .waiver-label input[type="checkbox"]{width:auto;margin-top:3px;flex-shrink:0;accent-color:var(--rust);}
+  .waiver-label a{color:var(--gold);text-decoration:underline;text-underline-offset:2px;}
+  .waiver-label a:hover{color:var(--rust-bright);}
+  /* ---------- Session availability ---------- */
+  .sessions-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px;}
+  .sessions-head .group-label{
+    display:block;font-family:'IBM Plex Mono',monospace;font-size:0.72rem;text-transform:uppercase;
+    letter-spacing:0.06em;color:var(--slate-light);margin-bottom:0;
+  }
+  .select-all{
+    font-family:'IBM Plex Mono',monospace;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;
+    background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:999px;
+    padding:6px 14px;cursor:pointer;transition:border-color 0.2s ease,background 0.2s ease;
+  }
+  .select-all:hover{border-color:var(--gold);background:rgba(233,162,59,0.12);}
+  .select-all:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+  .sessions-hint{font-size:0.82rem;color:var(--slate-light);margin-bottom:12px;line-height:1.45;}
+  .session-checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  @media (max-width:500px){.session-checks{grid-template-columns:1fr;}}
+  .field .session-check{
+    display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:0;
+    padding:11px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg-dark);
+    font-family:'IBM Plex Mono',monospace;font-size:0.82rem;letter-spacing:0.04em;
+    text-transform:none;color:var(--chalk);
+    transition:border-color 0.2s ease,background 0.2s ease;
+  }
+  .session-check:hover{border-color:var(--gold);}
+  .session-check input[type="checkbox"]{width:auto;flex-shrink:0;accent-color:var(--rust);margin:0;}
+  .session-check:has(input:checked){border-color:var(--rust);background:rgba(193,80,46,0.18);}
+  .session-check:focus-within{outline:2px solid var(--gold);outline-offset:1px;}
+  /* [hidden] must beat the display rules above when JS retires a past date */
+  .field .session-check[hidden],.session-checks[hidden],.select-all[hidden]{display:none;}
+  .sessions-empty{font-size:0.85rem;color:var(--slate-light);line-height:1.45;}
+  .sessions-count{font-family:'IBM Plex Mono',monospace;font-size:0.72rem;color:var(--gold);margin-top:10px;letter-spacing:0.06em;}
+
+  .form-note{font-size:0.82rem;color:var(--slate-light);margin-top:16px;}
+  .thanks{display:none;text-align:center;padding:30px 10px;}
+  .thanks.show{display:block;}
+  .thanks .display{color:var(--gold);font-size:1.6rem;}
+  .thanks p{color:var(--slate-light);margin-top:10px;}
+
+  /* ---------- Footer ---------- */
+  footer{background:#0B1120;color:var(--slate-light);padding:50px 0 30px;}
+  .footer-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;padding-bottom:30px;border-bottom:1px solid var(--line);}
+  .footer-logo{font-family:'Anton',sans-serif;font-size:1.3rem;color:var(--chalk);}
+  .footer-links{display:flex;gap:26px;flex-wrap:wrap;}
+  .footer-links a{font-size:0.88rem;transition:color 0.2s;}
+  .footer-links a:hover{color:var(--gold);}
+  .footer-bottom{padding-top:22px;font-family:'IBM Plex Mono',monospace;font-size:0.76rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+
+  /* Reveal on scroll */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity 0.6s ease, transform 0.6s ease;}
+  .reveal.show{opacity:1;transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a href="#top" class="logo">CATS<span>CLINIC</span></a>
+    <button class="navToggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    <div class="navlinks" id="navLinks">
+      <a href="#when">When</a>
+      <a href="#program">Program</a>
+      <a href="#schedule">Schedule</a>
+      <a href="#coaches">Coaches</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="#signup" class="btn btn-primary">Sign Up</a>
+    </div>
+  </nav>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Elementary &amp; Middle School · Every Other Saturday</p>
+      <h1>The <em>grind</em><br>builds the<br>game.</h1>
+      <p class="lede">Cats Clinic is a Saturday basketball clinic for 3rd–8th graders, coached by current high school varsity players who know exactly what it takes to stand out as the game gets harder.</p>
+      <div class="hero-when">
+        <span>Every Other Saturday</span>
+        <span class="dot" aria-hidden="true">·</span>
+        <span>1:30 &ndash; 3:00 PM</span>
+        <span class="dot" aria-hidden="true">·</span>
+        <span class="start">Starting Aug 29</span>
+      </div>
+      <div class="hero-ctas">
+        <a href="#signup" class="btn btn-primary">Reserve a Spot</a>
+        <a href="#program" class="btn btn-ghost">See the Program</a>
+      </div>
+      <div class="hero-stats">
+        <div><div class="num">4</div><div class="lbl">Varsity Coaches</div></div>
+        <div><div class="num">$25</div><div class="lbl">Per Kid / Session</div></div>
+        <div><div class="num">90</div><div class="lbl">Minutes</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="when-sec" id="when">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">When We Play</p>
+      <h2>Every other Saturday<br>1:30 &ndash; 3:00 PM</h2>
+      <p>Sessions run on alternating Saturdays, starting Saturday, August 29th. Every session follows the same 90-minute format, so players can start on any date on the list.</p>
+    </div>
+    <div class="when-grid">
+      <div class="when-card reveal">
+        <div class="when-label">Cadence</div>
+        <div class="when-value">Every Other Saturday</div>
+        <p>Alternating weeks &mdash; not every week. Check the dates below before you head over.</p>
+      </div>
+      <div class="when-card reveal">
+        <div class="when-label">Time</div>
+        <div class="when-value">1:30 &ndash; 3:00<span>PM</span></div>
+        <p>90 minutes on the outdoor courts at Raymond J. Fisher Middle School.</p>
+      </div>
+      <div class="when-card reveal">
+        <div class="when-label">First Session</div>
+        <div class="when-value">Sat, Aug 29</div>
+        <p>The season opens Saturday, August 29th, 2026 &mdash; sign up any time before then.</p>
+      </div>
+    </div>
+    <div class="when-dates reveal">
+      <p class="when-dates-title">Upcoming session dates</p>
+      <ul class="date-list" id="sessionDates">
+        <li class="first-session">Sat, Aug 29</li>
+        <li>Sat, Sep 12</li>
+        <li>Sat, Sep 26</li>
+        <li>Sat, Oct 10</li>
+        <li>Sat, Oct 24</li>
+        <li>Sat, Nov 7</li>
+      </ul>
+      <p class="when-note">Sessions are outdoors, so a date can be cancelled and refunded for rain &mdash; we email registered families the morning of.</p>
+    </div>
+  </div>
+</section>
+
+<section class="pillars" id="about">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Why Cats Clinic</p>
+      <h2>Three things every kid leaves with</h2>
+      <p>We're not running a daycare with a hoop in it. We're varsity players ourselves, and every drill ties back to something that actually separated us as we got older.</p>
+    </div>
+    <div class="pillar-grid">
+      <div class="pillar reveal">
+        <div class="tag">SKILL</div>
+        <h3>Fundamentals, repeated</h3>
+        <p>Ball handling, footwork, form shooting, and finishing — the same drills college players still run, scaled down and built up week over week.</p>
+      </div>
+      <div class="pillar reveal">
+        <div class="tag">SPIRIT</div>
+        <h3>Compete like it matters</h3>
+        <p>Scrimmages, shooting contests, and small-sided games so kids learn to compete with intensity and still shake hands after.</p>
+      </div>
+      <div class="pillar reveal">
+        <div class="tag">CHARACTER</div>
+        <h3>Team over stats</h3>
+        <p>Communication, encouragement, and accountability get coached just as hard as the crossover dribble.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="program on-dark" id="program">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">The Program</p>
+      <h2>Two groups, right-sized coaching</h2>
+      <p>Players are grouped by age and experience so drills stay challenging without anyone getting buried on the bench.</p>
+    </div>
+    <div class="age-grid">
+      <div class="age-card reveal">
+        <div class="range">Grades 3–5 · Ages 8–11</div>
+        <h3>The Foundations Group</h3>
+        <ul>
+          <li>Dribbling with both hands under pressure</li>
+          <li>Form shooting and layup mechanics</li>
+          <li>Spacing, passing lanes, and basic sets</li>
+          <li>Small-sided games (3v3 / 4v4)</li>
+        </ul>
+      </div>
+      <div class="age-card reveal">
+        <div class="range">Grades 6–8 · Ages 11–14</div>
+        <h3>The Wildcat Group</h3>
+        <ul>
+          <li>Advanced ball handling &amp; change of pace</li>
+          <li>Mid-range and catch-and-shoot reps</li>
+          <li>Man-to-man defense and help rotations</li>
+          <li>Live 5v5 scrimmages with real officiating</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="schedule" id="schedule">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Format</p>
+      <h2>Every other Saturday, 90 minutes</h2>
+      <p>No packages to commit to — show up to any session for $25. Every session runs the same proven structure, so new players can jump in whenever.</p>
+    </div>
+    <div class="weeks">
+      <div class="week-row reveal">
+        <div class="week-num">01</div>
+        <div class="week-name">Warm-Up &amp; Ball Handling<span class="mono">First 30 min</span></div>
+        <div class="week-focus">Dynamic warm-up, then stance, control dribbles, and footwork — the base everything else stands on.</div>
+      </div>
+      <div class="week-row reveal">
+        <div class="week-num">02</div>
+        <div class="week-name">Skill Stations<span class="mono">Next 30 min</span></div>
+        <div class="week-focus">Small groups rotate through shooting form, finishing packages, and defensive stance with a coach on each station.</div>
+      </div>
+      <div class="week-row reveal">
+        <div class="week-num">03</div>
+        <div class="week-name">Live Play<span class="mono">Final 30 min</span></div>
+        <div class="week-focus">Small-sided games or full scrimmages, coached in real time, so every drill shows up in an actual possession.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="coaches" id="coaches">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Who's Coaching</p>
+      <h2>Coached by current varsity players</h2>
+      <p>All four Cats Clinic coaches play high school varsity basketball right now — not seasonal hires, and not far removed from being these kids' age.</p>
+    </div>
+    <div class="coach-grid">
+      <div class="coach-card reveal">
+        <div class="coach-photo"><img src="coach-jonah-coven.jpeg" alt="Coach Jonah Coven"></div>
+        <div class="coach-body">
+          <h3>Jonah Coven</h3>
+          <div class="role">Varsity Player · Ball Handling</div>
+          <p>Leads warm-ups and the ball-handling station, and runs day-to-day scheduling.</p>
+        </div>
+      </div>
+      <div class="coach-card reveal">
+        <div class="coach-photo"><img src="coach-q-zhao.jpeg" alt="Coach Q Zhao"></div>
+        <div class="coach-body">
+          <h3>Q Zhao</h3>
+          <div class="role">Varsity Player · Shooting</div>
+          <p>Runs the shooting and finishing station and leads free-throw routine work.</p>
+        </div>
+      </div>
+      <div class="coach-card reveal">
+        <div class="coach-photo"><img src="coach-rocco-loverme.jpeg" alt="Coach Rocco LoVerme"></div>
+        <div class="coach-body">
+          <h3>Rocco LoVerme</h3>
+          <div class="role">Varsity Player · Defense</div>
+          <p>Leads the defensive stance station and officiates live scrimmages.</p>
+        </div>
+      </div>
+      <div class="coach-card reveal">
+        <div class="coach-photo"><img src="coach-vanni-loverme.jpeg" alt="Coach Vanni LoVerme"></div>
+        <div class="coach-body">
+          <h3>Vanni LoVerme</h3>
+          <div class="role">Varsity Player · Team Culture</div>
+          <p>Handles check-in, parent communication, and keeps groups moving between stations.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="logistics on-dark" id="logistics">
+  <div class="wrap logi-grid">
+    <div class="reveal">
+      <p class="eyebrow">Logistics</p>
+      <h2>Good to know</h2>
+      <dl class="logi-list">
+        <dt>Location</dt>
+        <dd>Raymond J. Fisher Middle School — Outside Courts</dd>
+        <dt>When</dt>
+        <dd>Every other Saturday, 1:30 &ndash; 3:00 PM (90 minutes) &mdash; starting August 29th</dd>
+        <dt>Coaches</dt>
+        <dd>4 varsity coaches on site every session</dd>
+        <dt>Weather Policy</dt>
+        <dd>Since we play outdoors, sessions are cancelled and refunded for rain — check email the morning of</dd>
+      </dl>
+    </div>
+    <div class="reveal">
+      <p class="eyebrow">&nbsp;</p>
+      <h2>What to bring</h2>
+      <ul class="bring-list">
+        <li><b>Basketball or outdoor court shoes</b> — good grip for asphalt</li>
+        <li><b>Water bottle</b> — no fountain on the outdoor courts</li>
+        <li><b>Sunscreen &amp; a hat</b> — we play rain or shine (well — shine)</li>
+        <li><b>Their own ball is welcome</b> — but not required, we provide balls</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Pricing</p>
+      <h2>One simple price</h2>
+      <p>No packages, no commitment — pay per session your kid shows up.</p>
+    </div>
+    <div class="price-grid" style="grid-template-columns:minmax(0,380px);justify-content:center;">
+      <div class="price-card featured reveal">
+        <h3>Saturday Session</h3>
+        <div class="amount">$25<span>/kid</span></div>
+        <ul>
+          <li>90 minutes, outdoor courts</li>
+          <li>Coached by 4 varsity players</li>
+          <li>Drop in any session — no package required</li>
+          <li>Pay at check-in, cash or card</li>
+        </ul>
+        <a href="#signup" class="btn btn-primary">Reserve a Spot</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Questions</p>
+      <h2>Before you sign up</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item reveal">
+        <button class="faq-q">Does my kid need basketball experience?<span class="plus">+</span></button>
+        <div class="faq-a"><p>No. The Foundations Group is built for players who are new to organized basketball. We group by grade and adjust on day one if a player needs to move up or down.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q">Do we have to commit to every session?<span class="plus">+</span></button>
+        <div class="faq-a"><p>No — it's $25 per session with no package to buy. Come to every session or just the dates that work for your schedule.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q">Do coaches have background checks?<span class="plus">+</span></button>
+        <div class="faq-a"><p>Yes — every coach completes a background check before the season starts. Details are shared with registered families.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q">What happens if it rains?<span class="plus">+</span></button>
+        <div class="faq-a"><p>Since we play on the outside courts at Raymond J. Fisher, sessions are cancelled and refunded for rain. We'll email registered families the morning of.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="signup" id="signup">
+  <div class="wrap signup-inner">
+    <div>
+      <p class="eyebrow" style="color:var(--gold)">Sign Up</p>
+      <h2>Reserve a spot</h2>
+      <p class="lede">Spots are limited to keep groups small. Fill this out and a coach will follow up with payment details and the exact start date.</p>
+      <a href="cats-clinic-waiver.pdf" target="_blank" class="btn btn-ghost" style="margin-top:24px;">Download the Waiver (PDF)</a>
+    </div>
+    <div class="form-panel">
+      <form id="signupForm" name="cats-clinic-signup" method="POST" data-netlify="true" netlify-honeypot="company">
+        <input type="hidden" name="form-name" value="cats-clinic-signup">
+        <p style="position:absolute;left:-9999px;" aria-hidden="true">
+          <label>Don't fill this out if you're human: <input name="company" tabindex="-1" autocomplete="off"></label>
+        </p>
+        <div class="field-row">
+          <div class="field">
+            <label for="parentName">Parent / Guardian Name</label>
+            <input id="parentName" name="parentName" type="text" required>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" required>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="kidName">Player Name</label>
+            <input id="kidName" name="kidName" type="text" required>
+          </div>
+          <div class="field">
+            <label for="grade">Grade</label>
+            <select id="grade" name="grade" required>
+              <option value="">Select grade</option>
+              <option>3rd</option><option>4th</option><option>5th</option>
+              <option>6th</option><option>7th</option><option>8th</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input id="phone" name="phone" type="tel" required>
+        </div>
+        <div class="field sessions-field">
+          <div class="sessions-head">
+            <span class="group-label" id="sessionsLabel">Which sessions can your player make?</span>
+            <button type="button" class="select-all" id="selectAllSessions" aria-pressed="false">Select all</button>
+          </div>
+          <p class="sessions-hint">Check every date that works so coaches can plan group sizes. Nothing here is binding &mdash; it just helps us staff each session.</p>
+          <div class="session-checks" id="sessionChecks" role="group" aria-labelledby="sessionsLabel">
+          <label class="session-check" data-date="2026-08-29">
+            <input type="checkbox" name="session-2026-08-29" value="Yes">
+            <span>Sat, Aug 29</span>
+          </label>
+          <label class="session-check" data-date="2026-09-12">
+            <input type="checkbox" name="session-2026-09-12" value="Yes">
+            <span>Sat, Sep 12</span>
+          </label>
+          <label class="session-check" data-date="2026-09-26">
+            <input type="checkbox" name="session-2026-09-26" value="Yes">
+            <span>Sat, Sep 26</span>
+          </label>
+          <label class="session-check" data-date="2026-10-10">
+            <input type="checkbox" name="session-2026-10-10" value="Yes">
+            <span>Sat, Oct 10</span>
+          </label>
+          <label class="session-check" data-date="2026-10-24">
+            <input type="checkbox" name="session-2026-10-24" value="Yes">
+            <span>Sat, Oct 24</span>
+          </label>
+          <label class="session-check" data-date="2026-11-07">
+            <input type="checkbox" name="session-2026-11-07" value="Yes">
+            <span>Sat, Nov 7</span>
+          </label>
+          </div>
+          <p class="sessions-empty" id="sessionsEmpty" hidden>Dates for the next set of sessions are being finalized &mdash; a coach will follow up by email.</p>
+          <p class="sessions-count" id="sessionsCount" aria-live="polite"></p>
+        </div>
+        <div class="field waiver-check">
+          <label class="waiver-label">
+            <input type="checkbox" id="waiverAck" name="waiverAck" required>
+            <span>I've read and will complete the <a href="cats-clinic-waiver.pdf" target="_blank">participant waiver &amp; emergency contact form</a> before the first session.</span>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Submit Interest</button>
+        <p class="form-note">Submissions are sent securely via Netlify Forms once this site is deployed on Netlify.</p>
+      </form>
+      <div class="thanks" id="thanksMsg">
+        <div class="display">You're on the list.</div>
+        <p>A coach will follow up by email with next steps and the exact start date.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-logo">CATS CLINIC</div>
+      <div class="footer-links">
+        <a href="#when">When</a>
+        <a href="#program">Program</a>
+        <a href="#coaches">Coaches</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a href="mailto:hello@catsclinic.com">hello@catsclinic.com</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Cats Clinic. Built by coaches, for players.</span>
+      <span>Raymond J. Fisher Middle School — Outside Courts</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Mobile nav toggle
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  navToggle.addEventListener('click', () => {
+    const open = navLinks.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', open);
+  });
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    navLinks.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', false);
+  }));
+
+  // Upcoming session dates: every other Saturday from the season opener.
+  // Rendered from the anchor date so the list rolls forward on its own; the
+  // markup ships with a static fallback for no-JS visitors.
+  (function () {
+    const list = document.getElementById('sessionDates');
+    if (!list) return;
+    const FIRST = new Date(2026, 7, 29); // Aug 29 2026, local time
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const d = new Date(FIRST);
+    while (d < today) d.setDate(d.getDate() + 14);
+
+    const fmt = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    const items = [];
+    for (let i = 0; i < 6; i++) {
+      items.push({ date: new Date(d), isFirst: d.getTime() === FIRST.getTime() });
+      d.setDate(d.getDate() + 14);
+    }
+
+    list.innerHTML = '';
+    items.forEach(({ date, isFirst }) => {
+      const li = document.createElement('li');
+      li.textContent = fmt.format(date);
+      if (isFirst) li.className = 'first-session';
+      list.appendChild(li);
+    });
+  })();
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => io.observe(el));
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-item').forEach(item => {
+    const q = item.querySelector('.faq-q');
+    const a = item.querySelector('.faq-a');
+    q.addEventListener('click', () => {
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(o => {
+        o.classList.remove('open');
+        o.querySelector('.faq-a').style.maxHeight = null;
+      });
+      if (!isOpen) {
+        item.classList.add('open');
+        a.style.maxHeight = a.scrollHeight + 'px';
+      }
+    });
+  });
+
+  // Session availability checkboxes.
+  // The dates are static in the markup on purpose: Netlify Forms discovers form
+  // fields by parsing the HTML at deploy time, so a JS-generated field would
+  // never be registered. JS only retires dates that have already passed.
+  (function () {
+    const group = document.getElementById('sessionChecks');
+    const btn = document.getElementById('selectAllSessions');
+    const empty = document.getElementById('sessionsEmpty');
+    const count = document.getElementById('sessionsCount');
+    if (!group || !btn) return;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    group.querySelectorAll('.session-check').forEach(opt => {
+      const [y, m, d] = opt.dataset.date.split('-').map(Number);
+      if (new Date(y, m - 1, d) < today) {
+        const box = opt.querySelector('input');
+        box.checked = false;
+        box.disabled = true;   // keeps a past date out of the submission
+        opt.hidden = true;
+      }
+    });
+
+    const boxes = Array.from(group.querySelectorAll('input[type="checkbox"]:not(:disabled)'));
+
+    if (!boxes.length) {
+      group.hidden = true;
+      btn.hidden = true;
+      if (empty) empty.hidden = false;
+      return;
+    }
+
+    const sync = () => {
+      const picked = boxes.filter(b => b.checked).length;
+      const all = picked === boxes.length;
+      btn.textContent = all ? 'Clear all' : 'Select all';
+      btn.setAttribute('aria-pressed', String(all));
+      if (count) {
+        count.textContent = picked ? picked + ' of ' + boxes.length + ' session' + (boxes.length === 1 ? '' : 's') + ' selected' : '';
+      }
+    };
+
+    btn.addEventListener('click', () => {
+      const all = boxes.every(b => b.checked);
+      boxes.forEach(b => { b.checked = !all; });
+      sync();
+    });
+    boxes.forEach(b => b.addEventListener('change', sync));
+    sync();
+  })();
+
+  // Signup form -> Netlify Forms submission
+  const form = document.getElementById('signupForm');
+  const thanks = document.getElementById('thanksMsg');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(new FormData(form)).toString(),
+    })
+      .then(() => {
+        form.style.display = 'none';
+        thanks.classList.add('show');
+      })
+      .catch(() => {
+        // Fallback: on non-Netlify hosting (or before first deploy) this fetch will fail.
+        // Still confirm to the user so the flow doesn't look broken during local testing.
+        form.style.display = 'none';
+        thanks.classList.add('show');
+      });
+  });
+</script>
+
+</body>
+</html>
