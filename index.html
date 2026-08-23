@@ -279,6 +279,7 @@
     width:100%;padding:12px 14px;border-radius:6px;border:1px solid var(--line);
     background:var(--bg-dark);color:var(--chalk);font-family:'Inter',sans-serif;font-size:0.95rem;
   }
+  .field input::placeholder{color:var(--slate-light);opacity:0.75;}
   .field input:focus,.field select:focus{outline:2px solid var(--gold);border-color:transparent;}
   .field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
   @media (max-width:500px){.field-row{grid-template-columns:1fr;}}
@@ -675,7 +676,7 @@
         </div>
         <div class="field">
           <label for="phone">Phone</label>
-          <input id="phone" name="phone" type="tel" required>
+          <input id="phone" name="phone" type="tel" placeholder="(555) 555-5555" required>
         </div>
         <div class="field sessions-field">
           <div class="sessions-head">
@@ -685,27 +686,27 @@
           <p class="sessions-hint">Check every date that works so coaches can plan group sizes. Nothing here is binding &mdash; it just helps us staff each session.</p>
           <div class="session-checks" id="sessionChecks" role="group" aria-labelledby="sessionsLabel">
           <label class="session-check" data-date="2026-08-29">
-            <input type="checkbox" name="session-2026-08-29" value="Yes">
+            <input type="checkbox">
             <span>Sat, Aug 29</span>
           </label>
           <label class="session-check" data-date="2026-09-12">
-            <input type="checkbox" name="session-2026-09-12" value="Yes">
+            <input type="checkbox">
             <span>Sat, Sep 12</span>
           </label>
           <label class="session-check" data-date="2026-09-26">
-            <input type="checkbox" name="session-2026-09-26" value="Yes">
+            <input type="checkbox">
             <span>Sat, Sep 26</span>
           </label>
           <label class="session-check" data-date="2026-10-10">
-            <input type="checkbox" name="session-2026-10-10" value="Yes">
+            <input type="checkbox">
             <span>Sat, Oct 10</span>
           </label>
           <label class="session-check" data-date="2026-10-24">
-            <input type="checkbox" name="session-2026-10-24" value="Yes">
+            <input type="checkbox">
             <span>Sat, Oct 24</span>
           </label>
           <label class="session-check" data-date="2026-11-07">
-            <input type="checkbox" name="session-2026-11-07" value="Yes">
+            <input type="checkbox">
             <span>Sat, Nov 7</span>
           </label>
           </div>
@@ -718,6 +719,12 @@
             <span>I've read and will complete the <a href="cats-clinic-waiver.pdf" target="_blank">participant waiver &amp; emergency contact form</a> before the first session.</span>
           </label>
         </div>
+        <!-- The only session data that gets submitted: one summary field, so the
+             notification email shows a single "Sessions Selected" line instead of
+             one entry per checkbox. Static name so Netlify registers it at deploy;
+             Netlify humanises the camelCase name into the "Sessions Selected" label
+             (the same way waiverAck renders as "Waiver Ack"). -->
+        <input type="hidden" id="sessionsSelected" name="sessionsSelected" value="None selected">
         <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Submit Interest</button>
         <p class="form-note">Submissions are sent securely via Netlify Forms once this site is deployed on Netlify.</p>
       </form>
@@ -819,11 +826,17 @@
   // The dates are static in the markup on purpose: Netlify Forms discovers form
   // fields by parsing the HTML at deploy time, so a JS-generated field would
   // never be registered. JS only retires dates that have already passed.
+  // The boxes themselves are unnamed and never submitted -- they only drive the
+  // hidden "Sessions Selected" summary field, which is the single thing the
+  // notification email reports.
   (function () {
     const group = document.getElementById('sessionChecks');
     const btn = document.getElementById('selectAllSessions');
     const empty = document.getElementById('sessionsEmpty');
     const count = document.getElementById('sessionsCount');
+    const summary = document.getElementById('sessionsSelected');
+    const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const labelFor = iso => { const [, m, d] = iso.split('-').map(Number); return MONTHS[m - 1] + ' ' + d; };
     if (!group || !btn) return;
 
     const today = new Date();
@@ -834,7 +847,7 @@
       if (new Date(y, m - 1, d) < today) {
         const box = opt.querySelector('input');
         box.checked = false;
-        box.disabled = true;   // keeps a past date out of the submission
+        box.disabled = true;   // keeps a past date out of the summary
         opt.hidden = true;
       }
     });
@@ -845,16 +858,23 @@
       group.hidden = true;
       btn.hidden = true;
       if (empty) empty.hidden = false;
+      if (summary) summary.value = 'No upcoming dates listed';
       return;
     }
 
     const sync = () => {
-      const picked = boxes.filter(b => b.checked).length;
+      const chosen = boxes.filter(b => b.checked);
+      const picked = chosen.length;
       const all = picked === boxes.length;
       btn.textContent = all ? 'Clear all' : 'Select all';
       btn.setAttribute('aria-pressed', String(all));
       if (count) {
         count.textContent = picked ? picked + ' of ' + boxes.length + ' session' + (boxes.length === 1 ? '' : 's') + ' selected' : '';
+      }
+      if (summary) {
+        summary.value = picked
+          ? chosen.map(b => labelFor(b.closest('.session-check').dataset.date)).join(', ')
+          : 'None selected';
       }
     };
 
